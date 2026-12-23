@@ -302,6 +302,7 @@ import CarModel from "/components/CarModel.vue";
 import AdvantageItem from "/components/AdvantageItem.vue";
 import SchemeItem from "/components/SchemeItem.vue";
 import BrandItem from "/components/BrandItem.vue";
+import { isValidSlug, isEmptyCollection } from "~/utils/catalog";
 
 export default {
   head: {
@@ -337,11 +338,19 @@ export default {
   },
 
 
-  async asyncData({ $axios, params, query }) {
+  validate({ params }) {
+    return isValidSlug(params.slug);
+  },
+  async asyncData({ $axios, params, query, error }) {
     const region = query.region || '99';
     const apiUrl = `/api/getautobuyout?brand=${params.slug}&region=${region}`;
 
     const response = await $axios.$get(apiUrl);
+
+    // Without ?region= the page shows region 99, so a brand absent there is a 404 (BrandItem links carry the region).
+    if (!query.region && isEmptyCollection(response["brand"]) && !isEmptyCollection(response["brands"])) {
+      return error({ statusCode: 404, message: "Страница не найдена" });
+    }
 
     return {
       cars: response["cars"],

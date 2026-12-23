@@ -370,6 +370,7 @@ import CarModel from "/components/CarModel.vue";
 import AdvantageItem from "/components/AdvantageItem.vue";
 import SchemeItem from "/components/SchemeItem.vue";
 import BrandItem from "/components/BrandItem.vue";
+import { isValidSlug, isEmptyCollection } from "~/utils/catalog";
 
 import Modal from "/components/Modal.vue";
 import { TheMask, mask } from "vue-the-mask";
@@ -426,9 +427,17 @@ export default {
     };
   },
   directives: { mask },
-  async asyncData({ context, $axios, params }) {
+  validate({ params }) {
+    return isValidSlug(params.slug) && isValidSlug(params.auto);
+  },
+  async asyncData({ $axios, params, error }) {
     let response = await $axios.get(`/api/getautobuyout?slug=${params.auto}`);
     const autoData = response.data["auto"];
+    const isForeignBrand = !isEmptyCollection(autoData) && autoData.brand && autoData.brand.slug
+      && autoData.brand.slug.toLowerCase() !== params.slug.toLowerCase();
+    if (isEmptyCollection(autoData) || isForeignBrand) {
+      return error({ statusCode: 404, message: "Страница не найдена" });
+    }
     let selectedId = null;
     if (autoData.specific_devices && autoData.specific_devices.length > 0) {
       selectedId = autoData.specific_devices[0].id;
@@ -451,12 +460,6 @@ export default {
           this.form.agreeTerms
       ) {
         try {
-          const config = {
-            headers: {
-              'X-API-TOKEN': 'Vb_Booking_s7K9pL3jR1'
-            }
-          };
-
           const payload = {
             auto_slug: this.$route.params.auto,
             device_id: this.selectedDeviceId,
@@ -466,7 +469,7 @@ export default {
             source: this.$utm(false) || 'store',
           };
 
-          const response = await this.$axios.$post("/api/booking_request", payload, config);
+          const response = await this.$axios.$post(`${window.location.origin}/forms/booking`, payload);
 
           if (response.success) {
             this.form.success = true;

@@ -476,11 +476,6 @@ export default {
           this.buyoutForm.agreeTerms
       ) {
         try {
-          const config = {
-            headers: {
-              'X-API-TOKEN': 'Vb_Booking_s7K9pL3jR1'
-            }
-          };
           const payload = {
             auto_slug: 'general_request', // slug
             lastName: this.buyoutForm.lastname,
@@ -488,7 +483,7 @@ export default {
             phone: this.buyoutForm.phone,
             source: this.$utm(false) || 'store',
           };
-          const response = await this.$axios.$post("/api/booking_request", payload, config);
+          const response = await this.$axios.$post(`${window.location.origin}/forms/booking`, payload);
           if (response.success) {
             this.buyoutForm.success = true;
             this.buyoutForm.errors = false;
