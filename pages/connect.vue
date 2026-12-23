@@ -778,10 +778,9 @@ export default {
         // this.$fb.track('Lead')
 
         var response = await this.$axios.$post(
-            "/api/voron_black_mail/",
+            `${window.location.origin}/forms/connect`,
             // this.form
             {
-              token: "Voron.black_sfewta35",
               lastname: this.form.lastname,
               firstname: this.form.firstname,
               phone: this.form.phone,

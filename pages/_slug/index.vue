@@ -293,6 +293,7 @@ import CarModel from "/components/CarModel.vue";
 import AdvantageItem from "/components/AdvantageItem.vue";
 import SchemeItem from "/components/SchemeItem.vue";
 import BrandItem from "/components/BrandItem.vue";
+import { isValidSlug, isEmptyCollection } from "~/utils/catalog";
 
 export default {
   head: {
@@ -327,9 +328,15 @@ export default {
   },
 
 
-  async asyncData({ context, $axios, params }) {
+  validate({ params }) {
+    return isValidSlug(params.slug);
+  },
+  async asyncData({ $axios, params, query, error }) {
     let response = await $axios.$get(`/api/getauto?brand=${params.slug}`);
     console.log(response["cars"])
+    if (!query.region && isEmptyCollection(response["brand"]) && !isEmptyCollection(response["brands"])) {
+      return error({ statusCode: 404, message: "Страница не найдена" });
+    }
     return {
       cars: response["cars"],
       brands: response["brands"],
