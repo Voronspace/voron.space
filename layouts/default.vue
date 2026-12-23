@@ -581,9 +581,8 @@ export default {
         this.form.agreeTerms
       ) {
         var response = await this.$axios.$post(
-            "/api/voron_black_mail_city/",
+            `${window.location.origin}/forms/city`,
             {
-              token: "voron.space_sfewta35",
               lastname: this.form.lastname,
               firstname: this.form.firstname,
               phone: this.form.phone,

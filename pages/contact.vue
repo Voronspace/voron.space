@@ -226,7 +226,7 @@ export default {
         // console.log("отправим");
 
         var response = await this.$axios.$post(
-            "/api/voron_black_contact_mail/",
+            `${window.location.origin}/forms/contact`,
             // this.form
             {
               name: this.form.name,
