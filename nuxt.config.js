@@ -117,7 +117,8 @@ export default {
   loading: false,
 
   serverMiddleware: [
-    '~/serverMiddleware/seo.js'
+    '~/serverMiddleware/seo.js',
+    { path: '/forms', handler: '~/serverMiddleware/forms.js' },
   ],
 
   router: {

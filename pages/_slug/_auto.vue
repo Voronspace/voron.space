@@ -370,6 +370,7 @@ import CarModel from "/components/CarModel.vue";
 import AdvantageItem from "/components/AdvantageItem.vue";
 import SchemeItem from "/components/SchemeItem.vue";
 import BrandItem from "/components/BrandItem.vue";
+import { isValidSlug, isEmptyCollection } from "~/utils/catalog";
 
 import Modal from "/components/Modal.vue";
 import { TheMask, mask } from "vue-the-mask";
@@ -456,12 +457,21 @@ export default {
   //   return false;
   // }
   //   },
-  async asyncData({ context, $axios, params }) {
+  validate({ params }) {
+    return isValidSlug(params.slug) && isValidSlug(params.auto);
+  },
+  async asyncData({ $axios, params, error }) {
     let response = await $axios.get(`/api/getautobyregion?slug=${params.auto}`);
+    const auto = response.data["auto"];
+    const isForeignBrand = !isEmptyCollection(auto) && auto.brand && auto.brand.slug
+      && auto.brand.slug.toLowerCase() !== params.slug.toLowerCase();
+    if (isEmptyCollection(auto) || isForeignBrand) {
+      return error({ statusCode: 404, message: "Страница не найдена" });
+    }
     return {
       cars: response.data["cars"],
       brands: response.data["brands"],
-      auto: response.data["auto"],
+      auto,
     };
   },
   created() {
@@ -478,8 +488,7 @@ export default {
       ) {
         // console.log("отправим");
 
-        var response = await this.$axios.$post("/api/voron_black_booking/", {
-          token: "Voron.black_45dffaj5",
+        var response = await this.$axios.$post(`${window.location.origin}/forms/booking`, {
           auto_slug: this.$route.params.auto,
           lastname: this.form.lastname,
           firstname: this.form.firstname,
