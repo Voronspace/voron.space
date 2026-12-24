@@ -64,7 +64,7 @@ run_container() {
   docker logs --tail 30 "$CONTAINER_NAME" >&2 || true
   remove_container
   if docker image inspect "$IMAGE_NAME:prev" >/dev/null 2>&1; then
-    start_container "$IMAGE_NAME:prev"
+    start_container --env-file "$ENV_FILE" "$IMAGE_NAME:prev"
     echo "!!! Возвращён прежний образ $IMAGE_NAME:prev" >&2
   else
     echo "!!! Прежнего образа $IMAGE_NAME:prev нет, сайт остановлен" >&2
