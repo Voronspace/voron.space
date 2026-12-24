@@ -4,7 +4,7 @@
 # ./deploy.sh run     переключить сайт на собранный образ; если он не отвечает, вернуть прежний
 #
 # Код обновляется отдельно: git pull --ff-only
-# Токен форм лежит в ../site-forms.env, строка SITE_FORMS_TOKEN=...
+# Токен форм лежит в ../.env, строка SITE_FORMS_TOKEN=...
 
 set -e
 cd "$(dirname "$0")"
@@ -12,7 +12,7 @@ cd "$(dirname "$0")"
 IMAGE_NAME="voron-store-app"
 CONTAINER_NAME="voron-store-container"
 PORT="5003"
-ENV_FILE="../site-forms.env"
+ENV_FILE="../.env"
 START_TIMEOUT_SECONDS=60
 
 build_image() {
